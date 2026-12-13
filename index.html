@@ -36,6 +36,12 @@
     }
     .stat span { display: block; color: #aab8d5; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
     .stat strong { display: block; margin-top: 3px; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .sound-toggle {
+      position: fixed; z-index: 3; right: 22px; bottom: 26px; display: grid; width: 44px; height: 44px;
+      place-items: center; border: 1px solid #ffffff36; border-radius: 50%;
+      background: #182440c9; color: #fff; cursor: pointer; backdrop-filter: blur(10px);
+    }
+    .sound-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .bottom-hint {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); pointer-events: none;
       padding: 10px 16px; border: 1px solid #ffffff1c; border-radius: 999px;
@@ -57,6 +63,48 @@
       background: linear-gradient(145deg, #202b49ed, #121a31ef); box-shadow: 0 28px 90px #050a1680;
       text-align: center; backdrop-filter: blur(18px);
     }
+    .cover-art {
+      position: relative; width: 176px; height: 126px; margin: -12px auto 16px;
+      overflow: hidden; border-radius: 20px;
+      background: radial-gradient(ellipse at 70% 22%, #ffe6a86e, transparent 26%), linear-gradient(155deg, #6bb9df, #b5dce9 68%, #f6cdb1);
+    }
+    .cover-cloud { position: absolute; width: 72px; height: 21px; border-radius: 50%; background: #fff9; filter: blur(1px); }
+    .cover-cloud::before, .cover-cloud::after { position: absolute; content: ""; bottom: 3px; border-radius: 50%; background: inherit; }
+    .cover-cloud::before { left: 15px; width: 30px; height: 30px; }
+    .cover-cloud::after { right: 9px; width: 23px; height: 23px; }
+    .cover-cloud.one { left: -16px; top: 78px; }
+    .cover-cloud.two { right: -17px; top: 48px; transform: scale(.8); }
+    .cover-island {
+      position: absolute; left: 50%; top: 76px; width: 102px; height: 14px; transform: translateX(-50%);
+      border-radius: 3px 3px 8px 8px; background: linear-gradient(#8ce8ce 0 36%, #337b82 37%);
+      box-shadow: 0 8px 13px #34466655;
+    }
+    .cover-island::after {
+      position: absolute; content: ""; left: 20px; top: 11px; width: 62px; height: 29px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(90deg, #52698c, #344563);
+    }
+    .cover-island i, .cover-island b {
+      position: absolute; z-index: 1; bottom: 8px; width: 6px; height: 15px;
+      background: #38a98f; clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    .cover-island i { left: 10px; }
+    .cover-island b { right: 13px; height: 19px; }
+    .cover-player {
+      position: absolute; z-index: 2; left: 50%; top: 42px; width: 23px; height: 30px;
+      transform: translateX(-50%); border-radius: 7px 7px 5px 5px;
+      background: linear-gradient(#ffc36d 0 68%, #ec7180 69% 86%, #ffc36d 87%);
+      box-shadow: 0 5px 12px #25324a55;
+    }
+    .cover-player::before, .cover-player::after {
+      position: absolute; content: ""; top: 10px; width: 3px; height: 3px; border-radius: 50%; background: #423550;
+    }
+    .cover-player::before { left: 6px; }
+    .cover-player::after { right: 6px; }
+    .cover-crystal {
+      position: absolute; z-index: 2; top: 31px; right: 29px; color: #c9fff3; font-size: 22px;
+      filter: drop-shadow(0 0 9px #57fff0); animation: crystalFloat 2s ease-in-out infinite;
+    }
+    @keyframes crystalFloat { 50% { transform: translateY(-7px) rotate(15deg); } }
     .eyebrow { color: #8de5d2; font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
     h1 { margin: 11px 0 10px; font-size: clamp(32px, 7vw, 48px); line-height: 1.02; letter-spacing: -.05em; }
     .card p { max-width: 320px; margin: 0 auto 24px; color: #bcc7df; line-height: 1.65; font-size: 14px; }
@@ -73,17 +121,23 @@
       pointer-events: none; touch-action: none;
     }
     .pad, .jump { pointer-events: auto; touch-action: none; user-select: none; }
-    .pad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 52px); gap: 6px; }
+    .pad { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 58px); gap: 7px; }
     .touch-btn {
       display: grid; place-items: center; border: 1px solid #ffffff38; border-radius: 13px;
-      background: #182440b8; color: #fff; font-size: 19px; backdrop-filter: blur(8px);
+      background: linear-gradient(145deg, #263553dc, #17233dcc); color: #fff; font-size: 21px;
+      box-shadow: 0 5px 12px #10172b38, inset 0 1px #ffffff18; backdrop-filter: blur(8px);
+      transition: transform .1s ease, background .1s ease;
     }
-    .touch-btn:active { background: #57728dcc; }
+    .touch-btn:active { transform: scale(.94); background: #57728dcc; }
     .pad [data-key="ArrowUp"] { grid-column: 2; }
     .pad [data-key="ArrowLeft"] { grid-column: 1; grid-row: 2; }
     .pad [data-key="ArrowDown"] { grid-column: 2; grid-row: 2; }
     .pad [data-key="ArrowRight"] { grid-column: 3; grid-row: 2; }
-    .jump { align-self: end; width: 78px; height: 78px; border-radius: 50%; font-size: 12px; font-weight: 800; letter-spacing: .05em; }
+    .jump {
+      align-self: end; width: 88px; height: 88px; border-radius: 50%; font-size: 12px; font-weight: 850;
+      letter-spacing: .05em; background: linear-gradient(145deg, #ffdc79ed, #ff9568ed);
+      color: #392c47; box-shadow: 0 7px 20px #ed8c5260, inset 0 1px #ffffff90;
+    }
     @media (max-width: 640px) {
       .hud { padding: 14px; }
       .brand-mark { width: 36px; height: 36px; }
@@ -95,6 +149,7 @@
       .bottom-hint { display: none; }
       .mobile-controls { display: flex; }
       .card { padding: 30px 24px; }
+      .sound-toggle { right: 22px; bottom: calc(116px + env(safe-area-inset-bottom)); width: 42px; height: 42px; }
     }
   </style>
 </head>
@@ -110,6 +165,9 @@
       <div class="stat"><span>TIEMPO</span><strong id="timer">00:00</strong></div>
     </div>
   </header>
+  <button class="sound-toggle" id="sound-toggle" aria-label="Silenciar sonido" aria-pressed="false" title="Sonido activado">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 5.5a9 9 0 0 1 0 13"/></svg>
+  </button>
   <div class="bottom-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse &nbsp;·&nbsp; <kbd>ESPACIO</kbd> saltar</div>
   <div class="mobile-controls" aria-label="Controles táctiles">
     <div class="pad">
@@ -122,6 +180,11 @@
   </div>
   <section class="overlay" id="overlay">
     <div class="card">
+      <div class="cover-art" aria-hidden="true">
+        <span class="cover-cloud one"></span><span class="cover-cloud two"></span>
+        <div class="cover-island"><i></i><b></b></div>
+        <div class="cover-player"></div><span class="cover-crystal">✦</span>
+      </div>
       <div class="eyebrow" id="eyebrow">Una aventura entre las nubes</div>
       <h1 id="title">Islas<br>del cielo</h1>
       <p id="message">Salta de isla en isla, reúne los cinco cristales y encuentra el portal. ¡No mires abajo!</p>
@@ -138,6 +201,7 @@
     const timerEl = document.querySelector('#timer');
     const overlay = document.querySelector('#overlay');
     const startButton = document.querySelector('#start');
+    const soundButton = document.querySelector('#sound-toggle');
     const platforms = [];
     const crystals = [];
     const keys = new Set();
@@ -146,10 +210,57 @@
     const state = { running: false, yVelocity: 0, grounded: true, score: 0, startTime: 0, lastTime: 0, lastSafe: { x: 0, y: 0.001, z: 0 } };
     const speed = 7.3;
     const jumpPower = 9.1;
+    let audioContext = null;
+    let soundEnabled = true;
     let width = 0, height = 0, pixelRatio = 1;
     let cameraRight = { x: 1, y: 0, z: 0 };
     let cameraUp = { x: 0, y: 1, z: 0 };
     let cameraForward = { x: 0, y: 0, z: -1 };
+
+    function enableAudio() {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioContext = new AudioContextClass();
+      }
+      if (audioContext?.state === 'suspended') audioContext.resume();
+    }
+    function tone(frequency, duration = .18, wave = 'sine', volume = .055, delay = 0, endFrequency = frequency) {
+      if (!soundEnabled || !audioContext) return;
+      const start = audioContext.currentTime + delay;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), start + duration);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + .025);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + .02);
+    }
+    function playCrystalSound() {
+      tone(587, .22, 'sine', .07);
+      tone(784, .24, 'triangle', .06, .08);
+      tone(1175, .32, 'sine', .05, .16);
+    }
+    function playVictorySound() {
+      [523, 659, 784, 1047].forEach((frequency, index) => tone(frequency, .48, 'triangle', .065, index * .12));
+    }
+    function updateSoundButton() {
+      soundButton.setAttribute('aria-pressed', String(!soundEnabled));
+      soundButton.setAttribute('aria-label', soundEnabled ? 'Silenciar sonido' : 'Activar sonido');
+      soundButton.title = soundEnabled ? 'Sonido activado' : 'Sonido silenciado';
+      soundButton.innerHTML = soundEnabled
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 5.5a9 9 0 0 1 0 13"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>';
+    }
+    soundButton.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) enableAudio();
+      updateSoundButton();
+    });
 
     function platform(x, z, y, w, d, color) {
       const item = { x, z, y, w, d, color };
@@ -255,13 +366,23 @@
       drawPyramid(p);
       drawBox({ x: p.x, y: p.y-.34, z: p.z }, [p.w, .68, p.d], '#458e91');
       drawBox({ x: p.x, y: p.y-.045, z: p.z }, [p.w+.1, .1, p.d+.1], p.color);
-      for (let i = 0; i < 2; i++) {
-        const x = p.x + (i ? 1 : -1) * p.w*.34;
-        const z = p.z + (i ? -1 : 1) * p.d*.31;
+      for (let i = 0; i < 4; i++) {
+        const seed = Math.abs(Math.sin((p.x+12.7)*(i+1)*29 + p.z*.71));
+        const x = p.x + (seed-.5)*p.w*.68;
+        const z = p.z + (Math.abs(Math.cos(seed*15+i))*-.5+.18)*p.d*.65;
+        const point = project({ x, y: p.y+.01, z });
+        if (point) {
+          ctx.beginPath();
+          ctx.ellipse(point.x, point.y, Math.max(1.5, point.scale*.17), Math.max(1, point.scale*.07), 0, 0, Math.PI*2);
+          ctx.fillStyle = i%2 ? '#4d998a' : '#718c8b';
+          ctx.fill();
+        }
+        const height = .35 + seed*.42;
+        const leaf = { x, y: p.y+.02, z };
         polygon([
-          {x:x-.23,y:p.y+.02,z}, {x:x+.23,y:p.y+.02,z},
-          {x:x+.06,y:p.y+.8,z:z+.06}, {x:x-.12,y:p.y+.45,z:z-.02}
-        ], '#3caa91');
+          {x:x-.13,y:leaf.y,z}, {x:x+.13,y:leaf.y,z},
+          {x:x+.04,y:leaf.y+height,z:z+.04}, {x:x-.08,y:leaf.y+height*.56,z:z-.02}
+        ], i%2 ? '#3ca98f' : '#48b89a');
       }
     }
     function drawCrystal(item, now) {
@@ -278,6 +399,13 @@
         .forEach((face, i) => polygon(face.map(index => vertices[index]), i%2 ? '#37cdbf' : '#a9fff1', '#d2fff5'));
       const center = project({ x: item.x, y, z: item.z });
       if (center) {
+        const radius = Math.max(4, center.scale*.48);
+        const glow = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, radius);
+        glow.addColorStop(0, 'rgba(204,255,247,.7)');
+        glow.addColorStop(.28, 'rgba(93,255,229,.23)');
+        glow.addColorStop(1, 'rgba(93,255,229,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(center.x-radius, center.y-radius, radius*2, radius*2);
         ctx.beginPath(); ctx.arc(center.x, center.y, Math.max(2, center.scale*.18), 0, Math.PI*2);
         ctx.fillStyle = '#e5fff7'; ctx.fill();
       }
@@ -299,6 +427,19 @@
       }
     }
     function drawPlayer() {
+      const shadow = project({ x: player.x, y: player.y+.015, z: player.z });
+      if (shadow) {
+        const radius = Math.max(3, shadow.scale*.72);
+        ctx.save();
+        ctx.globalAlpha = Math.max(.07, .24-player.y*.045);
+        ctx.fillStyle = '#263950';
+        ctx.beginPath();
+        ctx.ellipse(shadow.x, shadow.y, radius, radius*.28, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+      drawBox({ x: player.x+Math.cos(player.rotation)*.52, y: player.y+.58, z: player.z-Math.sin(player.rotation)*.52 }, [.22,.46,.24], '#f3a45e', player.rotation);
+      drawBox({ x: player.x-Math.cos(player.rotation)*.52, y: player.y+.58, z: player.z+Math.sin(player.rotation)*.52 }, [.22,.46,.24], '#f3a45e', player.rotation);
       drawBox({ x: player.x, y: player.y+.62, z: player.z }, [.9,1.1,.72], '#ffbd69', player.rotation);
       drawBox({ x: player.x, y: player.y+.92, z: player.z }, [1.02,.16,.78], '#ed7180', player.rotation);
       for (const side of [-1, 1]) {
@@ -316,21 +457,36 @@
       puffs.forEach(([dx,dy,r]) => {
         const point = project({ x: cloud.x+dx*cloud.scale, y: cloud.y+dy, z: cloud.z });
         if (point) {
-          ctx.beginPath(); ctx.ellipse(point.x, point.y, point.scale*r*cloud.scale, point.scale*r*.62*cloud.scale, 0, 0, Math.PI*2);
-          ctx.fillStyle = 'rgba(255,255,255,.68)'; ctx.fill();
+          const rx = point.scale*r*cloud.scale;
+          const ry = point.scale*r*.62*cloud.scale;
+          const puff = ctx.createRadialGradient(point.x-rx*.2, point.y-ry*.25, 1, point.x, point.y, rx);
+          puff.addColorStop(0, 'rgba(255,255,255,.88)');
+          puff.addColorStop(1, 'rgba(255,255,255,.38)');
+          ctx.beginPath(); ctx.ellipse(point.x, point.y, rx, ry, 0, 0, Math.PI*2);
+          ctx.fillStyle = puff; ctx.fill();
         }
       });
     }
     function drawSky() {
       const gradient = ctx.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, '#9cccf1');
-      gradient.addColorStop(.62, '#c6e7ef');
-      gradient.addColorStop(1, '#f4d8c6');
+      gradient.addColorStop(0, '#70b4e8');
+      gradient.addColorStop(.48, '#acd9ed');
+      gradient.addColorStop(1, '#f4d3bd');
       ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
       const sunX = width*.82, sunY = height*.18;
-      const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, height*.18);
-      glow.addColorStop(0, 'rgba(255,244,197,.8)'); glow.addColorStop(1, 'rgba(255,232,181,0)');
-      ctx.fillStyle = glow; ctx.fillRect(sunX-height*.2, sunY-height*.2, height*.4, height*.4);
+      const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, height*.24);
+      glow.addColorStop(0, 'rgba(255,246,207,.94)');
+      glow.addColorStop(.18, 'rgba(255,237,185,.38)');
+      glow.addColorStop(1, 'rgba(255,232,181,0)');
+      ctx.fillStyle = glow; ctx.fillRect(sunX-height*.25, sunY-height*.25, height*.5, height*.5);
+      const orb = ctx.createRadialGradient(sunX-height*.008, sunY-height*.01, 1, sunX, sunY, Math.max(8, height*.025));
+      orb.addColorStop(0, '#fff9df'); orb.addColorStop(1, '#ffe4a8');
+      ctx.beginPath(); ctx.arc(sunX, sunY, Math.max(7, height*.018), 0, Math.PI*2);
+      ctx.fillStyle = orb; ctx.fill();
+      const haze = ctx.createLinearGradient(0, height*.62, 0, height);
+      haze.addColorStop(0, 'rgba(255,242,219,0)');
+      haze.addColorStop(1, 'rgba(255,230,207,.38)');
+      ctx.fillStyle = haze; ctx.fillRect(0, height*.58, width, height*.42);
     }
     function render(now) {
       drawSky();
@@ -366,6 +522,7 @@
       state.yVelocity = 0; state.grounded = true;
     }
     function startGame() {
+      enableAudio();
       state.running = true; state.score = 0;
       state.startTime = performance.now(); state.lastTime = state.startTime;
       state.lastSafe = { x: 0, y: .001, z: 0 };
@@ -376,6 +533,8 @@
     }
     function finishGame(won) {
       state.running = false;
+      if (won) playVictorySound();
+      else tone(320, .5, 'triangle', .06, 0, 95);
       document.querySelector('#eyebrow').textContent = won ? '¡Aventura completada!' : 'Vuelta a empezar';
       document.querySelector('#title').innerHTML = won ? '¡Lo<br>lograste!' : 'Caída<br>entre nubes';
       document.querySelector('#message').textContent = won
@@ -388,6 +547,8 @@
       if (state.running && state.grounded) {
         state.yVelocity = jumpPower;
         state.grounded = false;
+        tone(260, .2, 'triangle', .045, 0, 520);
+        if (navigator.vibrate) navigator.vibrate(12);
       }
     }
     function onKeyDown(event) {
@@ -411,6 +572,7 @@
       button.addEventListener('lostpointercapture', up);
     });
     startButton.addEventListener('click', startGame);
+    updateSoundButton();
 
     function update(delta, now) {
       if (state.running) {
@@ -425,6 +587,7 @@
         state.yVelocity -= 23*delta;
         const previousY = player.y;
         player.y += state.yVelocity*delta;
+        const wasGrounded = state.grounded;
         state.grounded = false;
         for (const p of platforms) {
           const within = Math.abs(player.x-p.x) < p.w/2-.16 && Math.abs(player.z-p.z) < p.d/2-.16;
@@ -433,11 +596,14 @@
             state.lastSafe = { x: player.x, y: p.y+.001, z: player.z };
           }
         }
+        if (state.grounded && !wasGrounded) tone(150, .12, 'sine', .035, 0, 100);
         if (player.y < -8) setPlayer(state.lastSafe);
         crystals.forEach(item => {
           if (!item.collected && Math.hypot(player.x-item.x, player.y+.6-(item.y+1.05), player.z-item.z) < 1.15) {
             item.collected = true; state.score++;
             scoreEl.textContent = `${state.score} / ${crystals.length}`;
+            playCrystalSound();
+            if (navigator.vibrate) navigator.vibrate([12, 24, 18]);
           }
         });
         if (Math.hypot(player.x-goal.x, player.y-goal.y, player.z-goal.z) < 1.65 && state.score === crystals.length) finishGame(true);
