@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#10172b">
+  <title>Islas del cielo — aventura 3D</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #10172b; }
+    body { color: #fff; }
+    #game { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: fixed; inset: 0 0 auto; display: flex; align-items: flex-start;
+      justify-content: space-between; padding: 22px 26px; pointer-events: none;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px;
+      background: linear-gradient(145deg, #ffe47a, #ff9a54); color: #36223b; font-size: 21px;
+      box-shadow: 0 8px 26px #ffae5540;
+    }
+    .brand strong { display: block; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+    .brand small { display: block; color: #b7c3df; font-size: 11px; margin-top: 3px; letter-spacing: .08em; }
+    .stats { display: flex; gap: 10px; }
+    .stat {
+      min-width: 95px; padding: 10px 14px; border: 1px solid #ffffff20; border-radius: 14px;
+      background: #141d36aa; backdrop-filter: blur(12px); text-align: center;
+    }
+    .stat span { display: block; color: #aab8d5; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+    .stat strong { display: block; margin-top: 3px; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .bottom-hint {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); pointer-events: none;
+      padding: 10px 16px; border: 1px solid #ffffff1c; border-radius: 999px;
+      background: #141d36a6; color: #d3ddf2; font-size: 12px; white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+    kbd {
+      display: inline-block; padding: 2px 6px; margin: 0 2px; border: 1px solid #ffffff35;
+      border-radius: 5px; background: #ffffff10; color: #fff; font: inherit; font-size: 10px;
+    }
+    .overlay {
+      position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+      background: linear-gradient(180deg, #0b12256b, #0b1225a8);
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .card {
+      width: min(440px, 100%); padding: 38px; border: 1px solid #ffffff2a; border-radius: 26px;
+      background: linear-gradient(145deg, #202b49ed, #121a31ef); box-shadow: 0 28px 90px #050a1680;
+      text-align: center; backdrop-filter: blur(18px);
+    }
+    .eyebrow { color: #8de5d2; font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+    h1 { margin: 11px 0 10px; font-size: clamp(32px, 7vw, 48px); line-height: 1.02; letter-spacing: -.05em; }
+    .card p { max-width: 320px; margin: 0 auto 24px; color: #bcc7df; line-height: 1.65; font-size: 14px; }
+    .play {
+      border: 0; border-radius: 12px; padding: 14px 28px; color: #29233d;
+      background: linear-gradient(110deg, #ffe67b, #ffab66); cursor: pointer;
+      font: inherit; font-size: 13px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase;
+      box-shadow: 0 9px 28px #ffb05b42; transition: transform .18s ease, filter .18s ease;
+    }
+    .play:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .mobile-controls {
+      display: none; position: fixed; inset: auto 0 calc(18px + env(safe-area-inset-bottom));
+      justify-content: space-between; padding: 0 max(20px, env(safe-area-inset-left));
+      pointer-events: none; touch-action: none;
+    }
+    .pad, .jump { pointer-events: auto; touch-action: none; user-select: none; }
+    .pad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 52px); gap: 6px; }
+    .touch-btn {
+      display: grid; place-items: center; border: 1px solid #ffffff38; border-radius: 13px;
+      background: #182440b8; color: #fff; font-size: 19px; backdrop-filter: blur(8px);
+    }
+    .touch-btn:active { background: #57728dcc; }
+    .pad [data-key="ArrowUp"] { grid-column: 2; }
+    .pad [data-key="ArrowLeft"] { grid-column: 1; grid-row: 2; }
+    .pad [data-key="ArrowDown"] { grid-column: 2; grid-row: 2; }
+    .pad [data-key="ArrowRight"] { grid-column: 3; grid-row: 2; }
+    .jump { align-self: end; width: 78px; height: 78px; border-radius: 50%; font-size: 12px; font-weight: 800; letter-spacing: .05em; }
+    @media (max-width: 640px) {
+      .hud { padding: 14px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand strong { font-size: 11px; }
+      .brand small { font-size: 9px; }
+      .stat { min-width: 64px; padding: 8px 9px; }
+      .stat span { font-size: 8px; }
+      .stat strong { font-size: 14px; }
+      .bottom-hint { display: none; }
+      .mobile-controls { display: flex; }
+      .card { padding: 30px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="Juego 3D Islas del cielo"></main>
+  <header class="hud">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div><strong>Islas del cielo</strong><small>UNA AVENTURA DE PLATAFORMAS</small></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>CRISTALES</span><strong id="score">0 / 5</strong></div>
+      <div class="stat"><span>TIEMPO</span><strong id="timer">00:00</strong></div>
+    </div>
+  </header>
+  <div class="bottom-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse &nbsp;·&nbsp; <kbd>ESPACIO</kbd> saltar</div>
+  <div class="mobile-controls" aria-label="Controles táctiles">
+    <div class="pad">
+      <button class="touch-btn" data-key="ArrowUp" aria-label="Avanzar">↑</button>
+      <button class="touch-btn" data-key="ArrowLeft" aria-label="Izquierda">←</button>
+      <button class="touch-btn" data-key="ArrowDown" aria-label="Retroceder">↓</button>
+      <button class="touch-btn" data-key="ArrowRight" aria-label="Derecha">→</button>
+    </div>
+    <button class="touch-btn jump" data-key="Space" aria-label="Saltar">SALTAR</button>
+  </div>
+  <section class="overlay" id="overlay">
+    <div class="card">
+      <div class="eyebrow" id="eyebrow">Una aventura entre las nubes</div>
+      <h1 id="title">Islas<br>del cielo</h1>
+      <p id="message">Salta de isla en isla, reúne los cinco cristales y encuentra el portal. ¡No mires abajo!</p>
+      <button class="play" id="start">Comenzar aventura</button>
+    </div>
+  </section>
+
+  <script>
+    const root = document.querySelector('#game');
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    root.appendChild(canvas);
+    const scoreEl = document.querySelector('#score');
+    const timerEl = document.querySelector('#timer');
+    const overlay = document.querySelector('#overlay');
+    const startButton = document.querySelector('#start');
+    const platforms = [];
+    const crystals = [];
+    const keys = new Set();
+    const player = { x: 0, y: 0.001, z: 0, rotation: 0 };
+    const camera = { x: 0, y: 6.2, z: 10.5 };
+    const state = { running: false, yVelocity: 0, grounded: true, score: 0, startTime: 0, lastTime: 0, lastSafe: { x: 0, y: 0.001, z: 0 } };
+    const speed = 7.3;
+    const jumpPower = 9.1;
+    let width = 0, height = 0, pixelRatio = 1;
+    let cameraRight = { x: 1, y: 0, z: 0 };
+    let cameraUp = { x: 0, y: 1, z: 0 };
+    let cameraForward = { x: 0, y: 0, z: -1 };
+
+    function platform(x, z, y, w, d, color) {
+      const item = { x, z, y, w, d, color };
+      platforms.push(item);
+      return item;
+    }
+    platform(0, 0, 0, 7, 7, '#6dd2ad');
+    platform(0, -7, 0.6, 4.2, 4, '#73d7b6');
+    platform(4, -12, 1.2, 4, 4, '#78d7bc');
+    platform(8.5, -17, 1.8, 4, 4, '#73cfb0');
+    platform(5, -22, 2.3, 4, 4, '#7bddb9');
+    platform(0, -27, 2.8, 4, 4, '#73d7b6');
+    platform(-4.5, -32, 3.4, 4, 4, '#78d7bc');
+    platform(-1, -37, 4, 5, 5, '#8ce0b8');
+
+    [[0, 0, -7], [4, 0.6, -12], [8.5, 1.2, -17], [5, 1.7, -22], [-1, 3.4, -37]]
+      .forEach(([x, y, z]) => crystals.push({ x, y, z, collected: false }));
+    const goal = { x: -1, y: 4, z: -37 };
+    const clouds = Array.from({ length: 19 }, (_, i) => ({
+      x: (Math.sin(i * 8.3) * 0.5 + 0.5) * 45 - 22,
+      y: -1.5 + (i % 4) * 1.2,
+      z: -i * 4.3 + 6,
+      scale: 1.2 + (i % 3) * 0.3
+    }));
+    const stars = Array.from({ length: 150 }, () => ({
+      x: (Math.random() - 0.5) * 100,
+      y: Math.random() * 36 + 2,
+      z: -Math.random() * 100,
+      size: Math.random() * 1.5 + 0.4
+    }));
+
+    function dot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+    function normalize(v) {
+      const length = Math.hypot(v.x, v.y, v.z) || 1;
+      return { x: v.x / length, y: v.y / length, z: v.z / length };
+    }
+    function project(point) {
+      const relative = { x: point.x - camera.x, y: point.y - camera.y, z: point.z - camera.z };
+      const depth = dot(relative, cameraForward);
+      if (depth < 0.12) return null;
+      const focal = height * 0.92;
+      return {
+        x: width / 2 + dot(relative, cameraRight) * focal / depth,
+        y: height * 0.48 - dot(relative, cameraUp) * focal / depth,
+        scale: focal / depth,
+        depth
+      };
+    }
+    function polygon(points, color, stroke = null) {
+      const projected = points.map(project);
+      if (projected.some(point => !point)) return;
+      ctx.beginPath();
+      ctx.moveTo(projected[0].x, projected[0].y);
+      for (let i = 1; i < projected.length; i++) ctx.lineTo(projected[i].x, projected[i].y);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+    function drawBox(center, dimensions, color, yaw = 0) {
+      const [w, h, d] = dimensions;
+      const local = [
+        [-w/2, -h/2, -d/2], [w/2, -h/2, -d/2], [w/2, -h/2, d/2], [-w/2, -h/2, d/2],
+        [-w/2, h/2, -d/2], [w/2, h/2, -d/2], [w/2, h/2, d/2], [-w/2, h/2, d/2]
+      ];
+      const corners = local.map(([x, y, z]) => ({
+        x: center.x + x * Math.cos(yaw) + z * Math.sin(yaw),
+        y: center.y + y,
+        z: center.z - x * Math.sin(yaw) + z * Math.cos(yaw)
+      }));
+      const faces = [
+        { ids: [4, 5, 6, 7], color: shade(color, 1.16) },
+        { ids: [0, 1, 5, 4], color: shade(color, 0.69) },
+        { ids: [1, 2, 6, 5], color: shade(color, 0.83) },
+        { ids: [2, 3, 7, 6], color: shade(color, 0.74) },
+        { ids: [3, 0, 4, 7], color: shade(color, 0.88) },
+        { ids: [0, 3, 2, 1], color: shade(color, 0.53) }
+      ].map(face => ({
+        points: face.ids.map(index => corners[index]),
+        depth: face.ids.reduce((sum, index) => sum + dot({ x: corners[index].x-camera.x, y: corners[index].y-camera.y, z: corners[index].z-camera.z }, cameraForward), 0) / 4,
+        color: face.color
+      })).sort((a, b) => b.depth - a.depth);
+      faces.forEach(face => polygon(face.points, face.color));
+    }
+    function shade(hex, amount) {
+      const value = Number.parseInt(hex.slice(1), 16);
+      const r = Math.min(255, Math.round(((value >> 16) & 255) * amount));
+      const g = Math.min(255, Math.round(((value >> 8) & 255) * amount));
+      const b = Math.min(255, Math.round((value & 255) * amount));
+      return `rgb(${r},${g},${b})`;
+    }
+    function drawPyramid(p) {
+      const base = [
+        { x: p.x-p.w*.42, y: p.y-.62, z: p.z-p.d*.42 },
+        { x: p.x+p.w*.42, y: p.y-.62, z: p.z-p.d*.42 },
+        { x: p.x+p.w*.42, y: p.y-.62, z: p.z+p.d*.42 },
+        { x: p.x-p.w*.42, y: p.y-.62, z: p.z+p.d*.42 }
+      ];
+      const tip = { x: p.x + Math.sin(p.x)*.5, y: p.y-3, z: p.z };
+      [[0,1],[1,2],[2,3],[3,0]].forEach(([a,b], i) => polygon([base[a], base[b], tip], ['#536b90','#61769a','#4d6688','#64789a'][i]));
+    }
+    function drawIsland(p, index) {
+      drawPyramid(p);
+      drawBox({ x: p.x, y: p.y-.34, z: p.z }, [p.w, .68, p.d], '#458e91');
+      drawBox({ x: p.x, y: p.y-.045, z: p.z }, [p.w+.1, .1, p.d+.1], p.color);
+      for (let i = 0; i < 2; i++) {
+        const x = p.x + (i ? 1 : -1) * p.w*.34;
+        const z = p.z + (i ? -1 : 1) * p.d*.31;
+        polygon([
+          {x:x-.23,y:p.y+.02,z}, {x:x+.23,y:p.y+.02,z},
+          {x:x+.06,y:p.y+.8,z:z+.06}, {x:x-.12,y:p.y+.45,z:z-.02}
+        ], '#3caa91');
+      }
+    }
+    function drawCrystal(item, now) {
+      const y = item.y + 1.05 + Math.sin(now*.002 + item.y)*.16;
+      const angle = now*.0015;
+      const vertices = [
+        [0,.58,0],[0,-.58,0],[-.42,0,-.3],[.42,0,-.3],[.42,0,.3],[-.42,0,.3]
+      ].map(([x, yy, z]) => ({
+        x: item.x + x*Math.cos(angle)+z*Math.sin(angle),
+        y: y+yy,
+        z: item.z - x*Math.sin(angle)+z*Math.cos(angle)
+      }));
+      [[0,2,3],[0,3,4],[0,4,5],[0,5,2],[1,3,2],[1,4,3],[1,5,4],[1,2,5]]
+        .forEach((face, i) => polygon(face.map(index => vertices[index]), i%2 ? '#37cdbf' : '#a9fff1', '#d2fff5'));
+      const center = project({ x: item.x, y, z: item.z });
+      if (center) {
+        ctx.beginPath(); ctx.arc(center.x, center.y, Math.max(2, center.scale*.18), 0, Math.PI*2);
+        ctx.fillStyle = '#e5fff7'; ctx.fill();
+      }
+    }
+    function drawGoal(now) {
+      drawBox({ x: goal.x, y: goal.y-.12, z: goal.z }, [2.4,.24,2.4], '#ffc96c');
+      const center = { x: goal.x, y: goal.y+1.45, z: goal.z };
+      const ringPoints = [];
+      for (let i = 0; i <= 48; i++) {
+        const angle = i/48*Math.PI*2 + Math.sin(now*.0015)*.12;
+        ringPoints.push({ x: center.x + Math.cos(angle)*1.05, y: center.y + Math.sin(angle)*1.05, z: center.z });
+      }
+      const projected = ringPoints.map(project);
+      if (projected.every(Boolean)) {
+        ctx.beginPath(); ctx.moveTo(projected[0].x, projected[0].y);
+        projected.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+        ctx.strokeStyle = '#ffdb78'; ctx.lineWidth = Math.max(2, projected[0].scale*.16);
+        ctx.shadowColor = '#ff9e47'; ctx.shadowBlur = 18; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    }
+    function drawPlayer() {
+      drawBox({ x: player.x, y: player.y+.62, z: player.z }, [.9,1.1,.72], '#ffbd69', player.rotation);
+      drawBox({ x: player.x, y: player.y+.92, z: player.z }, [1.02,.16,.78], '#ed7180', player.rotation);
+      for (const side of [-1, 1]) {
+        const x = player.x + Math.cos(player.rotation)*side*.19 + Math.sin(player.rotation)*.37;
+        const z = player.z - Math.sin(player.rotation)*side*.19 + Math.cos(player.rotation)*.37;
+        const eye = project({ x, y: player.y+.74, z });
+        if (eye) {
+          ctx.beginPath(); ctx.arc(eye.x, eye.y, Math.max(1.5, eye.scale*.065), 0, Math.PI*2);
+          ctx.fillStyle = '#413653'; ctx.fill();
+        }
+      }
+    }
+    function drawCloud(cloud) {
+      const puffs = [[-1.2,0,.9],[0,.25,1.2],[1,0,1],[.3,-.08,.82]];
+      puffs.forEach(([dx,dy,r]) => {
+        const point = project({ x: cloud.x+dx*cloud.scale, y: cloud.y+dy, z: cloud.z });
+        if (point) {
+          ctx.beginPath(); ctx.ellipse(point.x, point.y, point.scale*r*cloud.scale, point.scale*r*.62*cloud.scale, 0, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(255,255,255,.68)'; ctx.fill();
+        }
+      });
+    }
+    function drawSky() {
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, '#9cccf1');
+      gradient.addColorStop(.62, '#c6e7ef');
+      gradient.addColorStop(1, '#f4d8c6');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
+      const sunX = width*.82, sunY = height*.18;
+      const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, height*.18);
+      glow.addColorStop(0, 'rgba(255,244,197,.8)'); glow.addColorStop(1, 'rgba(255,232,181,0)');
+      ctx.fillStyle = glow; ctx.fillRect(sunX-height*.2, sunY-height*.2, height*.4, height*.4);
+    }
+    function render(now) {
+      drawSky();
+      const target = { x: player.x, y: player.y+.4, z: player.z-2.7 };
+      const look = normalize({ x: target.x-camera.x, y: target.y-camera.y, z: target.z-camera.z });
+      cameraForward = look;
+      cameraRight = normalize({ x: look.z, y: 0, z: -look.x });
+      cameraUp = normalize({
+        x: cameraRight.y*look.z-cameraRight.z*look.y,
+        y: cameraRight.z*look.x-cameraRight.x*look.z,
+        z: cameraRight.x*look.y-cameraRight.y*look.x
+      });
+      stars.forEach(star => {
+        const p = project(star);
+        if (p && p.scale > .5) {
+          ctx.globalAlpha = .35 + (Math.sin(now*.001 + star.x)*.25);
+          ctx.fillStyle = '#fff7d9'; ctx.fillRect(p.x, p.y, star.size, star.size);
+        }
+      });
+      ctx.globalAlpha = 1;
+      clouds.forEach(drawCloud);
+      platforms.slice().sort((a, b) => {
+        const depth = p => dot({ x: p.x-camera.x, y: p.y-camera.y, z: p.z-camera.z }, cameraForward);
+        return depth(b)-depth(a);
+      }).forEach(drawIsland);
+      crystals.filter(item => !item.collected).forEach(item => drawCrystal(item, now));
+      drawGoal(now);
+      drawPlayer();
+    }
+
+    function setPlayer(position) {
+      player.x = position.x; player.y = position.y; player.z = position.z;
+      state.yVelocity = 0; state.grounded = true;
+    }
+    function startGame() {
+      state.running = true; state.score = 0;
+      state.startTime = performance.now(); state.lastTime = state.startTime;
+      state.lastSafe = { x: 0, y: .001, z: 0 };
+      crystals.forEach(item => { item.collected = false; });
+      scoreEl.textContent = '0 / 5'; setPlayer(state.lastSafe);
+      camera.x = player.x; camera.y = player.y+6.2; camera.z = player.z+10.5;
+      overlay.classList.add('hidden');
+    }
+    function finishGame(won) {
+      state.running = false;
+      document.querySelector('#eyebrow').textContent = won ? '¡Aventura completada!' : 'Vuelta a empezar';
+      document.querySelector('#title').innerHTML = won ? '¡Lo<br>lograste!' : 'Caída<br>entre nubes';
+      document.querySelector('#message').textContent = won
+        ? `Reuniste los ${state.score} cristales en ${timerEl.textContent}. ¡El cielo es tuyo!`
+        : 'Las islas están esperándote. Toma impulso y prueba otra vez.';
+      startButton.textContent = won ? 'Jugar de nuevo' : 'Intentarlo otra vez';
+      overlay.classList.remove('hidden');
+    }
+    function pressJump() {
+      if (state.running && state.grounded) {
+        state.yVelocity = jumpPower;
+        state.grounded = false;
+      }
+    }
+    function onKeyDown(event) {
+      const key = event.code === 'Space' ? 'Space' : event.key.toLowerCase();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code) || ['w','a','s','d'].includes(key)) event.preventDefault();
+      keys.add(key);
+      if (key === 'Space' && !event.repeat) pressJump();
+    }
+    function onKeyUp(event) { keys.delete(event.code === 'Space' ? 'Space' : event.key.toLowerCase()); }
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    document.querySelectorAll('[data-key]').forEach(button => {
+      const key = button.dataset.key;
+      const storedKey = key === 'Space' ? 'Space' : key.toLowerCase();
+      const down = event => { event.preventDefault(); button.setPointerCapture(event.pointerId); keys.add(storedKey); if (key === 'Space') pressJump(); };
+      const up = event => { event.preventDefault(); keys.delete(storedKey); };
+      button.addEventListener('pointerdown', down);
+      button.addEventListener('pointerup', up);
+      button.addEventListener('pointercancel', up);
+      button.addEventListener('pointerleave', up);
+      button.addEventListener('lostpointercapture', up);
+    });
+    startButton.addEventListener('click', startGame);
+
+    function update(delta, now) {
+      if (state.running) {
+        const forward = (keys.has('w') || keys.has('arrowup') ? -1 : 0) + (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+        const sideways = (keys.has('d') || keys.has('arrowright') ? 1 : 0) + (keys.has('a') || keys.has('arrowleft') ? -1 : 0);
+        const length = Math.hypot(sideways, forward) || 1;
+        if (sideways || forward) {
+          player.x += sideways/length*speed*delta;
+          player.z += forward/length*speed*delta;
+          player.rotation = Math.atan2(sideways, forward) + Math.PI;
+        }
+        state.yVelocity -= 23*delta;
+        const previousY = player.y;
+        player.y += state.yVelocity*delta;
+        state.grounded = false;
+        for (const p of platforms) {
+          const within = Math.abs(player.x-p.x) < p.w/2-.16 && Math.abs(player.z-p.z) < p.d/2-.16;
+          if (within && previousY >= p.y-.01 && player.y <= p.y && state.yVelocity <= 0) {
+            player.y = p.y; state.yVelocity = 0; state.grounded = true;
+            state.lastSafe = { x: player.x, y: p.y+.001, z: player.z };
+          }
+        }
+        if (player.y < -8) setPlayer(state.lastSafe);
+        crystals.forEach(item => {
+          if (!item.collected && Math.hypot(player.x-item.x, player.y+.6-(item.y+1.05), player.z-item.z) < 1.15) {
+            item.collected = true; state.score++;
+            scoreEl.textContent = `${state.score} / ${crystals.length}`;
+          }
+        });
+        if (Math.hypot(player.x-goal.x, player.y-goal.y, player.z-goal.z) < 1.65 && state.score === crystals.length) finishGame(true);
+        timerEl.textContent = formatTime(now-state.startTime);
+      } else if (!overlay.classList.contains('hidden')) {
+        player.y = .001 + Math.sin(now*.002)*.06;
+      }
+      const follow = 1-Math.exp(-delta*3.6);
+      camera.x += (player.x-camera.x)*follow;
+      camera.y += (player.y+6.2-camera.y)*follow;
+      camera.z += (player.z+10.5-camera.z)*follow;
+      render(now);
+    }
+    function formatTime(ms) {
+      const total = Math.floor(ms/1000);
+      return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+    }
+    function resize() {
+      width = window.innerWidth; height = window.innerHeight;
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width*pixelRatio); canvas.height = Math.floor(height*pixelRatio);
+      canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const delta = Math.min((now-state.lastTime)/1000 || 0, .04);
+      state.lastTime = now;
+      update(delta, now);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
