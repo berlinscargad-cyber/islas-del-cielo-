@@ -337,7 +337,7 @@
       const target = { x: player.x, y: player.y+.4, z: player.z-2.7 };
       const look = normalize({ x: target.x-camera.x, y: target.y-camera.y, z: target.z-camera.z });
       cameraForward = look;
-      cameraRight = normalize({ x: look.z, y: 0, z: -look.x });
+      cameraRight = normalize({ x: -look.z, y: 0, z: look.x });
       cameraUp = normalize({
         x: cameraRight.y*look.z-cameraRight.z*look.y,
         y: cameraRight.z*look.x-cameraRight.x*look.z,
